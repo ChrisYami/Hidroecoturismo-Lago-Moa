@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0a1f14" />
+  <title>HidroEcoTurismo Lago Moa | TCO Tacana · UMSA - ASDI - CIMTA</title>
+  <meta name="description" content="Proyecto de Hidroecoturismo Comunitario, Científico y de Aventura en el Lago Moa de la TCO Tacana. Conservación de fauna en peligro, hidrología y desarrollo sostenible en la Amazonía boliviana." />
+
+  <!-- Favicon ligero (SVG en línea) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23143624'/%3E%3Cpath d='M11 18a6 6 0 0 1-1-11.9C14.8 5.2 16 4.8 17.7 2.7c.9 1.7 1.8 3.6 1.8 6.9 0 4.7-4.1 8.5-8.5 8.5Z' fill='%23d4a373'/%3E%3C/svg%3E" />
+
+  <!-- Estilos enlazados en el <head> para evitar el parpadeo sin estilos (FOUC) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+
+  <!-- Sprite de íconos SVG (reemplaza los emojis; se reutiliza con <use href="#i-...">) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <defs>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+      <symbol id="i-axe" viewBox="0 0 24 24"><path d="m14 12-8.5 8.5a2.12 2.12 0 1 1-3-3L11 9"/><path d="M15 13 9 7l4-4 6 6h3a8 8 0 0 1-7 7z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+      <symbol id="i-radio" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.8 5.41a2 2 0 0 1-1.27 1.27L7.76 16.24l1.8-5.41a2 2 0 0 1 1.27-1.27z"/></symbol>
+      <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+      <symbol id="i-landmark" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.05Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></symbol>
+      <symbol id="i-fish" viewBox="0 0 24 24"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></symbol>
+      <symbol id="i-turtle" viewBox="0 0 24 24"><path d="m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4h4Z"/><path d="M4.82 7.9 8 10M15.18 7.9 12 10"/><path d="M16.93 10H20a2 2 0 0 1 0 4H2"/></symbol>
+      <symbol id="i-bird" viewBox="0 0 24 24"><path d="M16 7h.01"/><path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/><path d="m20 7 2 .5-2 .5"/><path d="M10 18v3M14 17.75V21"/><path d="M7 18a6 6 0 0 0 3.84-10.61"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+      <symbol id="i-hand-coins" viewBox="0 0 24 24"><path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/></symbol>
+      <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 22v-7"/><path d="M7 15h10a4 4 0 0 0 1.2-7.8A6 6 0 0 0 5.8 7.2 4 4 0 0 0 7 15Z"/></symbol>
+      <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></symbol>
+      <symbol id="i-boat" viewBox="0 0 24 24"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4M12 2v3"/></symbol>
+      <symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol>
+      <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></symbol>
+      <symbol id="i-basket" viewBox="0 0 24 24"><path d="m15 11-1 9M19 11l-4-7M2 11h20M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4M4.5 15.5h15M5 11l4-7M9 11l1 9"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Header / Navegación -->
+  <header class="header" id="siteHeader">
+    <div class="container navbar">
+      <a href="#inicio" class="logo">
+        <div class="logo-icon-wrap"><svg class="icon"><use href="#i-leaf"/></svg></div>
+        <div class="logo-text">
+          <span class="logo-title">Lago Moa</span>
+          <span class="logo-sub">HidroEcoTurismo Tacana</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navMenu">
+        <li><a href="#tacana" data-i18n="nav.tacana">Pueblo Tacana</a></li>
+        <li><a href="#biodiversidad" data-i18n="nav.wildlife">Fauna</a></li>
+        <li><a href="#experiencias" data-i18n="nav.experiences">Experiencias</a></li>
+        <li><a href="#paquetes" data-i18n="nav.packages">Paquetes</a></li>
+        <li><a href="#apoya" data-i18n="nav.support">Apoya</a></li>
+        <!-- Submenú "Más": en escritorio es desplegable; en móvil sus enlaces se muestran como el resto -->
+        <li class="nav-more" id="navMore">
+          <button type="button" class="nav-more-btn" id="navMoreBtn" aria-haspopup="true" aria-expanded="false" aria-controls="navSubmenu">
+            <span data-i18n="nav.more">Más</span>
+            <svg class="icon chevron"><use href="#i-chevron"/></svg>
+          </button>
+          <ul class="nav-submenu" id="navSubmenu">
+            <li><a href="#llegar"><svg class="icon"><use href="#i-pin"/></svg> <span data-i18n="nav.travel">Cómo llegar</span></a></li>
+            <li><a href="#ciencia"><svg class="icon"><use href="#i-cap"/></svg> <span data-i18n="nav.science">Ciencia e Hidrología</span></a></li>
+            <li><a href="#faq"><svg class="icon"><use href="#i-help"/></svg> <span data-i18n="nav.faq">Preguntas frecuentes</span></a></li>
+          </ul>
+        </li>
+        <li><a href="#reservas" class="btn-header" data-i18n="nav.book">Reservar Visita</a></li>
+      </ul>
+
+      <div class="nav-tools">
+        <!-- Selector de idioma: las opciones se generan desde src/i18n/index.ts -->
+        <div class="lang-switch" id="langSwitch">
+          <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n-attr="aria-label:lang.choose" aria-label="Cambiar idioma">
+            <svg class="icon"><use href="#i-globe"/></svg>
+            <span id="langCurrent">ES</span>
+            <svg class="icon chevron"><use href="#i-chevron"/></svg>
+          </button>
+          <ul class="lang-menu" id="langMenu" role="menu"></ul>
+        </div>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navMenu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section (Inspirado en la inmersión natural de Chalalán) -->
+  <section class="hero" id="inicio">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-pill">
+          <span class="hero-pill-badge"><svg class="icon"><use href="#i-shield"/></svg> <span data-i18n="hero.pill">Iniciativa de conservación</span></span>
+          <span class="hero-pill-text">UMSA · ASDI · CIMTA</span>
+        </div>
+        <h1 class="hero-title">
+          <span data-i18n="hero.title1">Hidroecoturismo</span>
+          <span class="highlight" data-i18n="hero.title2">Comunitario, Científico</span>
+          <span data-i18n="hero.title3">y de Aventura en el Lago Moa</span>
+        </h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">
+          Descubre el segundo lago más grande del departamento de La Paz en el corazón de la TCO Takana. Un modelo pionero que integra ciencia hidrológica, protección de fauna amenazada y empoderamiento de la mujer tacana.
+        </p>
+        <p class="hero-location">
+          <svg class="icon"><use href="#i-pin"/></svg>
+          <span data-i18n="hero.location">San Buenaventura, La Paz, Bolivia · Zona de amortiguamiento del Parque Nacional Madidi</span>
+        </p>
+
+        <div class="hero-actions">
+          <a href="#paquetes" class="btn-primary">
+            <span data-i18n="hero.cta1">Explorar Paquetes Turísticos</span>
+            <svg class="icon"><use href="#i-arrow"/></svg>
+          </a>
+          <a href="#apoya" class="btn-outline">
+            <svg class="icon"><use href="#i-heart"/></svg>
+            <span data-i18n="hero.cta2">Cómo apoyar al pueblo Tacana</span>
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <h3 data-countup data-countup-delay="700">16 km²</h3>
+            <p data-i18n="hero.stat1">Espejo de agua natural</p>
+          </div>
+          <div class="stat-item">
+            <h3 data-countup data-countup-delay="700">800 km²</h3>
+            <p data-i18n="hero.stat2">Superficie de la cuenca</p>
+          </div>
+          <div class="stat-item">
+            <h3 data-countup data-countup-delay="700">45+</h3>
+            <p data-i18n="hero.stat3">Especies de fauna registradas</p>
+          </div>
+          <div class="stat-item">
+            <h3 data-countup data-countup-delay="700">2,900+</h3>
+            <p data-i18n="hero.stat4">Pobladores tacanas beneficiarios</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impacto: cómo la visita financia la conservación -->
+  <section class="section section-impact" id="impacto">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="impact.tag">Turismo que conserva</span>
+        <h2 class="section-title" data-i18n="impact.title">Así tu visita protege el Lago Moa</h2>
+        <p class="section-subtitle" data-i18n="impact.subtitle">
+          Cada viajero se convierte en aliado de la selva. Los ingresos del turismo quedan en las comunidades tacanas y hacen que el bosque en pie valga más que el bosque talado.
+        </p>
+      </div>
+
+      <ol class="impact-steps">
+        <li class="impact-step">
+          <span class="impact-num">1</span>
+          <div class="impact-icon"><svg class="icon"><use href="#i-plane"/></svg></div>
+          <h3 data-i18n="impact.s1.title">Reservas tu experiencia</h3>
+          <p data-i18n="impact.s1.text">Eliges un paquete o una visita científica coordinada directamente con la comunidad.</p>
+        </li>
+        <li class="impact-step">
+          <span class="impact-num">2</span>
+          <div class="impact-icon"><svg class="icon"><use href="#i-users"/></svg></div>
+          <h3 data-i18n="impact.s2.title">Las familias tacanas generan ingresos</h3>
+          <p data-i18n="impact.s2.text">Como guías, cocineras, artesanas, lancheros y anfitriones, con especial participación de la mujer tacana.</p>
+        </li>
+        <li class="impact-step">
+          <span class="impact-num">3</span>
+          <div class="impact-icon"><svg class="icon"><use href="#i-hand-coins"/></svg></div>
+          <h3 data-i18n="impact.s3.title">Un fondo para la conservación</h3>
+          <p data-i18n="impact.s3.text">Parte de cada paquete se destina al fondo comunitario que cuida el bosque, el lago y su fauna.</p>
+        </li>
+        <li class="impact-step">
+          <span class="impact-num">4</span>
+          <div class="impact-icon"><svg class="icon"><use href="#i-tree"/></svg></div>
+          <h3 data-i18n="impact.s4.title">El bosque sigue en pie</h3>
+          <p data-i18n="impact.s4.text">Menos chaqueos y tala, más hábitat para el jaguar, la londra y cientos de especies.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Alerta de Conservación & Problemática -->
+  <section class="section section-alt" id="conservacion">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag tag-danger" data-i18n="cons.tag">Urgencia Ecológica</span>
+        <h2 class="section-title" data-i18n="cons.title">Protegiendo un Ecosistema bajo Amenaza</h2>
+        <p class="section-subtitle" data-i18n="cons.subtitle">
+          El Lago Moa y su cuenca hidrográfica enfrentan una presión sin precedentes que pone en riesgo el suministro de agua y la rica biodiversidad próxima al Parque Nacional Madidi.
+        </p>
+      </div>
+
+      <div class="threat-grid">
+        <div class="threat-card">
+          <div class="threat-icon"><svg class="icon"><use href="#i-flame"/></svg></div>
+          <h3 data-i18n="cons.t1.title">Chaqueos e Incendios Forestales</h3>
+          <p data-i18n="cons.t1.text">Las quemas agrícolas descontroladas destruyen el bosque primario de recarga hídrica, alterando los microclimas y secando los arroyos que nutren al lago.</p>
+        </div>
+        <div class="threat-card">
+          <div class="threat-icon"><svg class="icon"><use href="#i-axe"/></svg></div>
+          <h3 data-i18n="cons.t2.title">Tala y Explotación Maderera</h3>
+          <p data-i18n="cons.t2.text">La pérdida de árboles ancestrales acelera la erosión de los suelos ribereños, provocando colmatación y pérdida de profundidad en el espejo de agua.</p>
+        </div>
+        <div class="threat-card">
+          <div class="threat-icon"><svg class="icon"><use href="#i-sun"/></svg></div>
+          <h3 data-i18n="cons.t3.title">Cambio Climático y Sequías</h3>
+          <p data-i18n="cons.t3.text">Olas de calor extremas y temporadas de estiaje prolongadas demandan alternativas sostenibles urgentes para garantizar agua y alimentos al pueblo Tacana.</p>
+        </div>
+      </div>
+
+      <div class="conservation-banner">
+        <div>
+          <h3 data-i18n="cons.banner.title">El Ecoturismo como Escudo de Vida</h3>
+          <p data-i18n="cons.banner.text">
+            Al generar ingresos directos para las familias indígenas mediante el guiado científico, la gastronomía local y la artesanía sustentable, transformamos la conservación en el motor económico de la región, evitando la deforestación y salvaguardando a los animales en peligro.
+          </p>
+          <div class="conservation-badges">
+            <span class="con-badge"><svg class="icon"><use href="#i-leaf"/></svg> <span data-i18n="cons.badge1">Cero tala en zonas protegidas</span></span>
+            <span class="con-badge"><svg class="icon"><use href="#i-users"/></svg> <span data-i18n="cons.badge2">Empoderamiento mujer Tacana</span></span>
+            <span class="con-badge"><svg class="icon"><use href="#i-activity"/></svg> <span data-i18n="cons.badge3">Monitoreo hídrico UMSA</span></span>
+          </div>
+        </div>
+        <figure class="banner-figure">
+          <img src="images/galeria/deforestacion.webp" width="519" height="415" data-i18n-attr="alt:cons.banner.alt" alt="Área de bosque deforestada por chaqueo en la cuenca del Lago Moa" loading="lazy" />
+          <figcaption data-i18n="cons.banner.caption">Bosque talado y quemado en la cuenca del Lago Moa.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pueblo Tacana: cultura viva (tonos tierra) -->
+  <section class="section theme-earth" id="tacana">
+    <div class="container">
+      <div class="tacana-intro">
+        <div>
+          <span class="section-tag" data-i18n="tacana.tag">Cultura viva</span>
+          <h2 class="section-title" data-i18n="tacana.title">El Pueblo Tacana te recibe</h2>
+          <p class="lead" data-i18n="tacana.lead">
+            Las comunidades de la TCO Takana conservan saberes milenarios sobre el río y el bosque: plantas medicinales, tejidos en telar, cerámica, música y una cocina que nace del agua y la selva.
+          </p>
+          <p data-i18n-html="tacana.text">
+            Este proyecto pone en el centro a la <strong>mujer tacana</strong>, históricamente relegada en la toma de decisiones, para que lidere los servicios turísticos, la gastronomía y la artesanía. Tu visita fortalece su autonomía económica y la transmisión de su cultura a las nuevas generaciones.
+          </p>
+          <div class="tacana-stats">
+            <div><strong>13</strong><span data-i18n="tacana.stat1">comunidades beneficiarias</span></div>
+            <div><strong>2,912</strong><span data-i18n="tacana.stat2">habitantes en la cuenca</span></div>
+            <div><strong>1,827</strong><span data-i18n="tacana.stat3">en Tumupasa, el pueblo anfitrión</span></div>
+          </div>
+        </div>
+        <figure class="tacana-portrait">
+          <img src="images/galeria/mujer-tacana.webp" width="509" height="340" data-i18n-attr="alt:tacana.portrait.alt" alt="Mujer tacana con vestimenta tradicional ofreciendo tutumas" loading="lazy" />
+        </figure>
+      </div>
+
+      <div class="gallery">
+        <figure class="gallery-item gi-tall">
+          <img src="images/galeria/tejido-tacana.webp" width="196" height="325" alt="" loading="lazy" />
+          <figcaption data-i18n="tacana.g1">Tejidos en telar de cintura</figcaption>
+        </figure>
+        <figure class="gallery-item gi-wide">
+          <img src="images/galeria/molienda-maiz.webp" width="435" height="236" alt="" loading="lazy" />
+          <figcaption data-i18n="tacana.g2">Molienda tradicional de maíz</figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="images/galeria/pescado-bijao.webp" width="463" height="253" alt="" loading="lazy" />
+          <figcaption data-i18n="tacana.g3">Pescado asado en hoja de bijao</figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="images/galeria/disenos-tacana.webp" width="272" height="203" alt="" loading="lazy" />
+          <figcaption data-i18n="tacana.g4">Diseños e iconografía tacana</figcaption>
+        </figure>
+        <figure class="gallery-item gi-wide">
+          <img src="images/galeria/asamblea-cipta.webp" width="377" height="221" alt="" loading="lazy" />
+          <figcaption data-i18n="tacana.g5">Asamblea del Consejo Indígena del Pueblo Tacana (CIPTA)</figcaption>
+        </figure>
+        <figure class="gallery-item">
+          <img src="images/galeria/cocina-campo.webp" width="372" height="217" alt="" loading="lazy" />
+          <figcaption data-i18n="tacana.g6">Cocina comunitaria al aire libre</figcaption>
+        </figure>
+      </div>
+
+      <div class="communities">
+        <h3 data-i18n="tacana.communities">Comunidades de la cuenca del Lago Moa</h3>
+        <ul class="community-list">
+          <li>Tumupasa <span>1,827</span></li>
+          <li>La Esmeralda <span>242</span></li>
+          <li>Santa Ana <span>198</span></li>
+          <li>San Silvestre <span>127</span></li>
+          <li>7 de Diciembre <span>120</span></li>
+          <li>Everest <span>86</span></li>
+          <li>25 de Mayo <span>82</span></li>
+          <li>Esmeralda 1 <span>71</span></li>
+          <li>El Dorado <span>44</span></li>
+          <li>Villa Aroma <span>39</span></li>
+          <li>Río Colorado <span>27</span></li>
+          <li>Nueva Palestina <span>27</span></li>
+          <li>Nueva Jerusalén <span>22</span></li>
+        </ul>
+        <p class="communities-note" data-i18n="tacana.communities.note">Habitantes por comunidad · Fuente: diagnóstico del proyecto UMSA – CIMTA.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo Interactivo de Biodiversidad (inventario de fauna con fotografías) -->
+  <section class="section section-alt" id="biodiversidad">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="bio.tag">Inventario Científico UMSA</span>
+        <h2 class="section-title" data-i18n="bio.title">Fauna del Lago Moa y su Cuenca</h2>
+        <p class="section-subtitle" data-i18n="bio.subtitle">
+          Especies registradas por el Instituto de Ecología y el CIMTA en la cuenca del Lago Moa. Muchas de ellas están amenazadas: el turismo responsable es una de las mejores herramientas para protegerlas.
+        </p>
+      </div>
+
+      <!-- Filtros de Categoría -->
+      <div class="bio-filters" role="toolbar" data-i18n-attr="aria-label:bio.filters" aria-label="Filtrar especies por grupo">
+        <button class="filter-btn active" data-filter="todos"><span data-i18n="bio.f.all">Todos</span> <span class="filter-count" data-count="todos"></span></button>
+        <button class="filter-btn" data-filter="mamiferos"><svg class="icon"><use href="#i-paw"/></svg> <span data-i18n="bio.f.mammals">Mamíferos</span> <span class="filter-count" data-count="mamiferos"></span></button>
+        <button class="filter-btn" data-filter="aves"><svg class="icon"><use href="#i-bird"/></svg> <span data-i18n="bio.f.birds">Aves</span> <span class="filter-count" data-count="aves"></span></button>
+        <button class="filter-btn" data-filter="peces"><svg class="icon"><use href="#i-fish"/></svg> <span data-i18n="bio.f.fish">Peces</span> <span class="filter-count" data-count="peces"></span></button>
+        <button class="filter-btn" data-filter="reptiles"><svg class="icon"><use href="#i-turtle"/></svg> <span data-i18n="bio.f.reptiles">Reptiles</span> <span class="filter-count" data-count="reptiles"></span></button>
+      </div>
+
+      <!-- Contenedor dinámico de especies -->
+      <div class="species-grid" id="speciesContainer">
+        <!-- Renderizado dinámico vía TypeScript -->
+      </div>
+
+      <div class="species-more">
+        <button type="button" class="btn-more" id="speciesMore"></button>
+      </div>
+
+      <p class="bio-note" data-i18n="bio.note">
+        Estados de conservación según la Lista Roja de la UICN y registros del equipo de ecología. Las fotografías provienen de las fuentes indicadas en cada ficha.
+      </p>
+    </div>
+  </section>
+
+  <!-- Experiencias / actividades -->
+  <section class="section section-experiences" id="experiencias">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="exp.tag">Qué vivirás</span>
+        <h2 class="section-title" data-i18n="exp.title">Experiencias en el Lago Moa</h2>
+        <p class="section-subtitle" data-i18n="exp.subtitle">
+          Aventura, ciencia y cultura en un solo viaje. Cada actividad es guiada por miembros de la comunidad tacana.
+        </p>
+      </div>
+
+      <div class="exp-grid">
+        <article class="exp-card">
+          <img src="images/galeria/navegacion-lago.webp" width="640" height="360" alt="" loading="lazy" />
+          <div class="exp-body">
+            <span class="exp-kicker"><svg class="icon"><use href="#i-waves"/></svg> <span data-i18n="exp.k.water">Agua</span></span>
+            <h3 data-i18n="exp.e1.title">Navegación en el Lago Moa</h3>
+            <p data-i18n="exp.e1.text">Recorre los 16 km² del espejo de agua en bote, entre aves acuáticas, londras y caimanes.</p>
+          </div>
+        </article>
+        <article class="exp-card">
+          <img src="images/fauna/caiman-negro.webp" width="473" height="338" alt="" loading="lazy" />
+          <div class="exp-body">
+            <span class="exp-kicker"><svg class="icon"><use href="#i-paw"/></svg> <span data-i18n="exp.k.wildlife">Fauna</span></span>
+            <h3 data-i18n="exp.e2.title">Safari nocturno de caimanes</h3>
+            <p data-i18n="exp.e2.text">Acompaña los conteos nocturnos que realiza el Instituto de Ecología con linternas desde el bote.</p>
+          </div>
+        </article>
+        <article class="exp-card">
+          <img src="images/galeria/canoa-rio.webp" width="462" height="419" alt="" loading="lazy" />
+          <div class="exp-body">
+            <span class="exp-kicker"><svg class="icon"><use href="#i-boat"/></svg> <span data-i18n="exp.k.adventure">Aventura</span></span>
+            <h3 data-i18n="exp.e3.title">Por el río Beni en canoa</h3>
+            <p data-i18n="exp.e3.text">65 km de río amazónico entre playas, meandros y bosque ribereño hasta la entrada del lago.</p>
+          </div>
+        </article>
+        <article class="exp-card">
+          <img src="images/galeria/cascada-dunucuawi.webp" width="367" height="375" alt="" loading="lazy" />
+          <div class="exp-body">
+            <span class="exp-kicker"><svg class="icon"><use href="#i-tree"/></svg> <span data-i18n="exp.k.trek">Senderismo</span></span>
+            <h3 data-i18n="exp.e4.title">Cascadas de la serranía</h3>
+            <p data-i18n="exp.e4.text">Caminatas por las serranías de Tumupasa hacia cascadas de agua cristalina, como Dunucuawi.</p>
+          </div>
+        </article>
+        <article class="exp-card">
+          <img src="images/galeria/pescado-bijao.webp" width="463" height="253" alt="" loading="lazy" />
+          <div class="exp-body">
+            <span class="exp-kicker"><svg class="icon"><use href="#i-basket"/></svg> <span data-i18n="exp.k.culture">Cultura</span></span>
+            <h3 data-i18n="exp.e5.title">Cocina y artesanía tacana</h3>
+            <p data-i18n="exp.e5.text">Cocina con las mujeres tacanas pescado en hoja de bijao y aprende a tejer con fibras del bosque.</p>
+          </div>
+        </article>
+        <article class="exp-card">
+          <img src="images/galeria/medicion-rio.webp" width="316" height="409" alt="" loading="lazy" />
+          <div class="exp-body">
+            <span class="exp-kicker"><svg class="icon"><use href="#i-cap"/></svg> <span data-i18n="exp.k.science">Ciencia</span></span>
+            <h3 data-i18n="exp.e6.title">Ciencia ciudadana</h3>
+            <p data-i18n="exp.e6.text">Mide caudales, toma muestras de agua y revisa estaciones meteorológicas junto al equipo de la UMSA.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rutas y paquetes: mapa interactivo con los tours (reemplaza "Paquetes" y "Cómo llegar") -->
+  <section class="section theme-water" id="paquetes">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="tours.tag">Planifica tu ruta</span>
+        <h2 class="section-title" data-i18n="tours.title">Rutas y paquetes al Lago Moa</h2>
+        <p class="section-subtitle" data-i18n="tours.subtitle">
+          Elige un tour y mira cómo se recorre: en vehículo desde Rurrenabaque, a pie hasta el campo base y en bote por el río Beni. De La Paz a Rurrenabaque se llega en un vuelo corto o por carretera vía Caranavi – Yucumo.
+        </p>
+      </div>
+
+      <!-- id="llegar" se conserva para los enlaces antiguos de "Cómo llegar" -->
+      <div class="tours" id="llegar">
+        <div class="tours-panel">
+          <div class="tour-tabs" id="tourTabs" role="tablist"></div>
+          <p class="tour-summary" id="tourSummary"></p>
+          <div class="tour-controls">
+            <button type="button" class="tour-play" id="tourPlay"></button>
+            <button type="button" id="tourReset"></button>
+            <select id="tourSpeed">
+              <option value="1">x1</option>
+              <option value="2">x2</option>
+              <option value="4">x4</option>
+            </select>
+          </div>
+          <input type="range" class="tour-bar" id="tourBar" min="0" max="1000" value="0" />
+          <ol class="tour-days" id="tourDays"></ol>
+          <div class="tour-legend" id="tourLegend"></div>
+          <button type="button" class="btn-package" id="tourBook"></button>
+        </div>
+        <div class="tour-map" id="tourMap" role="application" aria-label="Mapa de rutas"></div>
+      </div>
+      <p class="tour-note" data-i18n="tours.note">Los recorridos del mapa son referenciales. Coordinamos el detalle de cada tour contigo desde Rurrenabaque o San Buenaventura.</p>
+    </div>
+  </section>
+
+  <!-- Cómo apoyar (bloque cálido) -->
+  <section class="section theme-earth section-support" id="apoya">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="support.tag">Súmate</span>
+        <h2 class="section-title" data-i18n="support.title">Cómo puedes apoyar al Pueblo Tacana</h2>
+        <p class="section-subtitle" data-i18n="support.subtitle">
+          Viajeros nacionales y extranjeros, estudiantes e instituciones: hay muchas formas de ayudar a conservar el Lago Moa y su fauna.
+        </p>
+      </div>
+
+      <div class="support-grid">
+        <div class="support-card">
+          <div class="support-icon"><svg class="icon"><use href="#i-plane"/></svg></div>
+          <h3 data-i18n="support.c1.title">Visítanos</h3>
+          <p data-i18n="support.c1.text">Elige un paquete: es la forma más directa de generar ingresos para las familias y el fondo de conservación.</p>
+        </div>
+        <div class="support-card">
+          <div class="support-icon"><svg class="icon"><use href="#i-cap"/></svg></div>
+          <h3 data-i18n="support.c2.title">Investiga con nosotros</h3>
+          <p data-i18n="support.c2.text">Tesis, pasantías y expediciones científicas en hidrología, ecología y turismo con el respaldo de la UMSA.</p>
+        </div>
+        <div class="support-card">
+          <div class="support-icon"><svg class="icon"><use href="#i-basket"/></svg></div>
+          <h3 data-i18n="support.c3.title">Lleva artesanía tacana</h3>
+          <p data-i18n="support.c3.text">Tejidos, bolsos y cerámica hechos por mujeres tacanas: cada compra apoya su independencia económica.</p>
+        </div>
+        <div class="support-card">
+          <div class="support-icon"><svg class="icon"><use href="#i-share"/></svg></div>
+          <h3 data-i18n="support.c4.title">Difunde y colabora</h3>
+          <p data-i18n="support.c4.text">Comparte el proyecto. Si representas a una institución, ONG o agencia de viajes, escríbenos para crear alianzas.</p>
+        </div>
+      </div>
+
+      <div class="support-actions">
+        <a href="#reservas" class="btn-earth">
+          <svg class="icon"><use href="#i-heart"/></svg>
+          <span data-i18n="support.cta1">Quiero visitar el Lago Moa</span>
+        </a>
+        <a href="mailto:acalizaya@umsa.bo" class="btn-earth-outline">
+          <svg class="icon"><use href="#i-mail"/></svg>
+          <span data-i18n="support.cta2">Escribir al equipo del proyecto</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ciencia, Hidrología e Investigación UMSA -->
+  <section class="section" id="ciencia">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="sci.tag">Respaldo Académico</span>
+        <h2 class="section-title" data-i18n="sci.title">Investigación Científica e Hidrología</h2>
+        <p class="section-subtitle" data-i18n="sci.subtitle">
+          Un proyecto sustentado por la Facultad de Ingeniería y el Instituto de Ecología de la Universidad Mayor de San Andrés (UMSA) en cooperación con ASDI Suecia.
+        </p>
+      </div>
+
+      <div class="science-grid">
+        <div class="science-cards">
+          <div class="science-card">
+            <div class="icon-wrap"><svg class="icon"><use href="#i-radio"/></svg></div>
+            <h4 data-i18n="sci.c1.title">Monitoreo Climático</h4>
+            <p data-i18n="sci.c1.text">Instalación de estaciones meteorológicas para medir precipitación, radiación y balance hídrico en la cuenca.</p>
+          </div>
+          <div class="science-card">
+            <div class="icon-wrap"><svg class="icon"><use href="#i-compass"/></svg></div>
+            <h4 data-i18n="sci.c2.title">Batimetría del Lago</h4>
+            <p data-i18n="sci.c2.text">Ecosondas de alta resolución para determinar la profundidad y perfiles de fondo del segundo lago más grande de La Paz.</p>
+          </div>
+          <div class="science-card">
+            <div class="icon-wrap"><svg class="icon"><use href="#i-droplet"/></svg></div>
+            <h4 data-i18n="sci.c3.title">Regulación Hídrica</h4>
+            <p data-i18n="sci.c3.text">Estudios técnicos para infraestructura de regulación que asegure agua limpia para las comunidades tacanas todo el año.</p>
+          </div>
+          <div class="science-card">
+            <div class="icon-wrap"><svg class="icon"><use href="#i-cap"/></svg></div>
+            <h4 data-i18n="sci.c4.title">Turismo Científico</h4>
+            <p data-i18n="sci.c4.text">Plataforma para que estudiantes e investigadores de Bolivia y el mundo realicen tesis y pasantías de campo en el Madidi.</p>
+          </div>
+        </div>
+
+        <div class="science-media">
+          <img src="images/batimetria-moa.webp" width="678" height="917" data-i18n-attr="alt:sci.img.alt" alt="Batimetría y vista satelital del Lago Moa" loading="lazy" />
+          <div class="science-badge-float">
+            <h5 data-i18n="sci.team">Equipo Multidisciplinario</h5>
+            <p data-i18n="sci.team.list">PhD. Andrés Calizaya (Hidrología) · Dr. Luis Pacheco (Ecología) · MSc. José Hidalgo (Turismo) · Lic. Jeaneth Valdez (CIMTA)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Preguntas frecuentes -->
+  <section class="section" id="faq">
+    <div class="container container-narrow">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="faq.tag">Antes de viajar</span>
+        <h2 class="section-title" data-i18n="faq.title">Preguntas Frecuentes</h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q1">¿Cuál es la mejor época para visitar?</span><svg class="icon"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a1">La época seca, de mayo a octubre, ofrece caminos más transitables y menos lluvia, según los registros de las estaciones meteorológicas de la UMSA. En la época de lluvias (noviembre a abril) el paisaje es más verde y el lago está más lleno, pero el acceso es más difícil.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q2">¿A dónde va el dinero de mi visita?</span><svg class="icon"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a2">A las familias tacanas que prestan los servicios (guiado, alimentación, alojamiento, transporte fluvial y artesanía) y a un fondo comunitario destinado a la conservación del bosque, el lago y su fauna.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q3">¿Qué debo llevar?</span><svg class="icon"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a3">Ropa ligera de manga larga, impermeable, botas o calzado cerrado, repelente, protector solar, sombrero, linterna, botella reutilizable y tus medicamentos personales. Recomendamos binoculares para observar aves.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q4">¿Necesito alguna vacuna?</span><svg class="icon"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a4">Para la Amazonía boliviana se recomienda la vacuna contra la fiebre amarilla, aplicada al menos 10 días antes del viaje. Consulta a tu médico o centro de salud. El seguro médico de viaje es obligatorio en algunos paquetes.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q5">¿Es seguro?</span><svg class="icon"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a5">Todas las actividades son guiadas por personas de la comunidad que conocen el territorio. La navegación se realiza con chalecos salvavidas certificados y los grupos son pequeños.</p>
+        </details>
+        <details class="faq-item">
+          <summary><span data-i18n="faq.q6">¿Puedo hacer mi tesis o una investigación?</span><svg class="icon"><use href="#i-chevron"/></svg></summary>
+          <p data-i18n="faq.a6">Sí. Coordinamos visitas científicas y a medida para tesis y pasantías. Selecciona “Visita personalizada / Investigación Académica” en el formulario.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formulario de Reserva y Contacto (Conectado a Google Sheets + Anti-Spam) -->
+  <section class="section section-alt form-section" id="reservas">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag" data-i18n="form.tag">Planifica tu Viaje</span>
+        <h2 class="section-title" data-i18n="form.title">Reserva tu Experiencia en el Lago Moa</h2>
+        <p class="section-subtitle" data-i18n="form.subtitle">
+          Envíanos tus datos para coordinar fechas y logística. Las solicitudes se registran automáticamente en la hoja de control de la coordinación sin saturar servidores.
+        </p>
+      </div>
+
+      <div class="form-container-box">
+        <form id="reservaForm" novalidate>
+
+          <!-- CAMPO TRAMPA HONEYPOT ANTI-SPAM (Invisible para humanos, infalible contra bots) -->
+          <div class="trap-field" aria-hidden="true">
+            <label for="formHoneypot">No llenar este campo:</label>
+            <input type="text" id="formHoneypot" name="website_trap_verification" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="formNombre" data-i18n="form.name">Nombre Completo *</label>
+              <input type="text" id="formNombre" required data-i18n-attr="placeholder:form.name.ph" placeholder="Ej. Carlos Mendoza" />
+            </div>
+            <div class="form-group">
+              <label for="formEmail" data-i18n="form.email">Correo Electrónico *</label>
+              <input type="email" id="formEmail" required data-i18n-attr="placeholder:form.email.ph" placeholder="tu-correo@ejemplo.com" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="formTelefono" data-i18n="form.phone">Teléfono o WhatsApp *</label>
+              <input type="tel" id="formTelefono" required placeholder="+591 7XXXXXXX" />
+            </div>
+            <div class="form-group">
+              <label for="paqueteSelect" data-i18n="form.package">Paquete de Interés *</label>
+              <select id="paqueteSelect" required>
+                <option value="tour-cocodrilanus-7" data-i18n="form.opt.t1">Tour Cocodrilanus (7 días) - Fluvial y terrestre</option>
+                <option value="tour-anaconda-8" data-i18n="form.opt.t2">Tour Anaconda (8 días) - Fluvial y terrestre</option>
+                <option value="tour-cocodrilanus-6" data-i18n="form.opt.t3">Tour Cocodrilanus (6 días) - Terrestre y fluvial</option>
+                <option value="tour-anaconda-7" data-i18n="form.opt.t4">Tour Anaconda (7 días) - Terrestre y fluvial</option>
+                <option value="personalizado" data-i18n="form.opt.custom">Visita personalizada / Investigación Académica</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="formPersonas" data-i18n="form.people">Número de Personas</label>
+              <input type="number" id="formPersonas" min="1" max="25" value="2" />
+            </div>
+            <div class="form-group">
+              <label for="formFecha" data-i18n="form.date">Fecha Tentativa de Viaje</label>
+              <input type="date" id="formFecha" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="formComentarios" data-i18n="form.comments">Comentarios, Requerimientos o Consultas Especiales</label>
+            <textarea id="formComentarios" rows="3" data-i18n-attr="placeholder:form.comments.ph" placeholder="Indícanos si tienes requerimientos de alimentación, intereses biológicos específicos o fechas flexibles..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" id="btnSubmit">
+              <svg class="icon"><use href="#i-send"/></svg>
+              <span data-i18n="form.submit">Solicitar Reserva / Información</span>
+            </button>
+            <button type="button" class="btn-whatsapp-direct" id="btnWhatsAppDirect">
+              <svg class="icon"><use href="#i-chat"/></svg>
+              <span data-i18n="form.whatsapp">Consultar Directamente por WhatsApp</span>
+            </button>
+          </div>
+
+          <div class="form-feedback" id="formFeedback" role="status"></div>
+
+          <p class="form-privacy-note">
+            <svg class="icon"><use href="#i-lock"/></svg>
+            <span data-i18n="form.privacy">Sistema protegido contra spam automatizado. Tus datos se remiten directamente al comité de coordinación UMSA / TCO Tacana.</span>
+          </p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ficha ampliada de especie (se abre al hacer clic en una tarjeta de fauna) -->
+  <dialog class="species-modal" id="speciesModal" aria-labelledby="speciesModalTitle">
+    <div class="sm-inner">
+      <button type="button" class="sm-close" id="speciesModalClose" data-i18n-attr="aria-label:modal.close" aria-label="Cerrar">
+        <svg class="icon"><use href="#i-x"/></svg>
+      </button>
+      <figure class="sm-media">
+        <!-- Copia desenfocada de la foto: rellena el cuadro cuando la foto es vertical u horizontal -->
+        <img class="sm-backdrop" id="speciesModalBg" alt="" aria-hidden="true" />
+        <img class="sm-photo" id="speciesModalImg" alt="" />
+      </figure>
+      <div class="sm-body" id="speciesModalBody"></div>
+    </div>
+  </dialog>
+
+  <!-- Footer Institucional -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>HidroEcoTurismo Lago Moa</h4>
+          <p data-i18n="footer.about">
+            Modelo comunitario de ecoturismo científico y de aventura para la protección del segundo lago más grande de La Paz y el empoderamiento sostenible de la mujer en la TCO Takana.
+          </p>
+          <p class="footer-partners">
+            UMSA · ASDI · CIMTA · CIPTA · IIHH · IICSTUR
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer.nav">Navegación</h4>
+          <ul class="footer-links">
+            <li><a href="#impacto" data-i18n="footer.l.impact">Tu impacto</a></li>
+            <li><a href="#tacana" data-i18n="nav.tacana">Pueblo Tacana</a></li>
+            <li><a href="#biodiversidad" data-i18n="nav.wildlife">Fauna</a></li>
+            <li><a href="#experiencias" data-i18n="nav.experiences">Experiencias</a></li>
+            <li><a href="#paquetes" data-i18n="nav.packages">Paquetes</a></li>
+            <li><a href="#ciencia" data-i18n="footer.l.science">Ciencia e Hidrología</a></li>
+            <li><a href="#faq" data-i18n="footer.l.faq">Preguntas frecuentes</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer.partners">Aliados</h4>
+          <ul class="footer-links">
+            <li><a href="https://umsa.bo" target="_blank" rel="noopener">UMSA Bolivia</a></li>
+            <li><a href="#" target="_blank" rel="noopener">CIMTA</a></li>
+            <li><a href="#" target="_blank" rel="noopener">CIPTA · TCO Takana</a></li>
+            <li><a href="#" target="_blank" rel="noopener">ASDI Suecia</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="footer.contact">Contacto del Proyecto</h4>
+          <ul class="footer-contact">
+            <li><svg class="icon"><use href="#i-mail"/></svg> acalizaya@umsa.bo</li>
+            <li><svg class="icon"><use href="#i-mail"/></svg> florestromer768@gmail.com</li>
+            <li><svg class="icon"><use href="#i-pin"/></svg> <span data-i18n="footer.address">San Buenaventura, Prov. Iturralde, La Paz</span></li>
+            <li><svg class="icon"><use href="#i-landmark"/></svg> <span data-i18n="footer.university">Universidad Mayor de San Andrés</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p data-i18n="footer.rights">© 2026-2027 Proyecto HidroEcoTurismo Lago Moa - UMSA / TCO Takana. Todos los derechos reservados.</p>
+        <p data-i18n="footer.credits">Fotografías: equipo del proyecto UMSA – CIMTA y fuentes indicadas en cada especie.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
