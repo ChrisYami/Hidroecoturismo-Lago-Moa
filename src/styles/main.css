@@ -396,10 +396,9 @@ button {
   display: flex;
   align-items: center;
   background:
-    linear-gradient(90deg, rgba(10,31,20,0.92) 0%, rgba(10,31,20,0.75) 45%, rgba(10,31,20,0.45) 100%),
-    linear-gradient(180deg, rgba(10,31,20,0.2) 0%, rgba(10,31,20,0.1) 60%, rgba(10,31,20,0.85) 100%),
+    linear-gradient(90deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.30) 45%, rgba(0,0,0,0) 100%),
     url('/images/lago-moa-aereo.webp') center 65% / cover no-repeat;
-  background-color: var(--color-primary-dark);
+  background-color: #000;
   color: #ffffff;
   padding: 56px 0 64px;
 }
