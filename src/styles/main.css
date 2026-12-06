@@ -2706,9 +2706,9 @@ html.modal-open {
     min-height: auto;
     padding: 48px 0 56px;
     background:
-      linear-gradient(180deg, rgba(10,31,20,0.78) 0%, rgba(10,31,20,0.86) 55%, rgba(10,31,20,0.96) 100%),
+      linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.60) 55%, rgba(0,0,0,0.85) 100%),
       url('/images/lago-moa-aereo.webp') center 65% / cover no-repeat;
-    background-color: var(--color-primary-dark);
+    background-color: #000;
   }
   .hero-actions {
     flex-direction: column;
